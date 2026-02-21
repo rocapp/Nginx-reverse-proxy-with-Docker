@@ -3,25 +3,25 @@ version: '3.8'
 services:
   fastapi:
     build: ./app
-    container_name: fastapi_app
+    container_name: ${APP_NAME:-fastapi_app}
     ports:
-      - "8000:8000"  # Expose FastAPI on 8000
+      - "${APP_PORT:-8000}:8000"
     networks:
-      - my_network  # Attach to the network
+      - ${NETWORK_NAME:-my_network}
 
   nginx:
     image: nginx:latest
-    container_name: nginx_proxy
+    container_name: ${NGINX_NAME:-nginx_proxy}
     ports:
-      - "80:80"  # Expose NGINX on 80
+      - "${NGINX_PORT:-80}:80"
     volumes:
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro  # Mount the NGINX config
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
     depends_on:
       - fastapi
     networks:
-      - my_network  # Attach to the network
+      - ${NETWORK_NAME:-my_network}
 
-# Define networks at the root level
 networks:
   my_network:
+    name: ${NETWORK_NAME:-my_network}
     driver: bridge
